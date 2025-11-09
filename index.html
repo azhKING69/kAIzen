@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fillora.in | Full Multi-Page Demo</title>
+    <style>
+        /* --- Global Styles --- */
+        body, html {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f4f7fa;
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden; /* Prevent body scroll */
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* --- Form Container (Left Side) --- */
+        .form-container {
+            flex: 2;
+            padding: 30px;
+            overflow-y: auto;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .form-container h1 {
+            color: #0d47a1; /* Dark blue */
+            border-bottom: 2px solid #ff9800; /* Orange accent */
+            padding-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        /* --- Demo Controls --- */
+        .demo-controls {
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+        .demo-controls button {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            margin: 4px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .demo-controls button.active {
+            background: #0d47a1;
+        }
+
+        .form-page {
+            display: none; /* Hide all pages by default */
+        }
+        .form-page.active {
+            display: block; /* Show only the active page */
+        }
+
+        .form-section {
+            background: #ffffff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 24px;
+            margin-top: 20px;
+        }
+
+        .form-field {
+            margin-bottom: 16px;
+        }
+        
+        .form-field-flex {
+            margin-bottom: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .form-field-flex .input-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .form-field label, .form-field-flex label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #333;
+        }
+
+        .form-field input[type="text"],
+        .form-field input[type="email"],
+        .form-field select,
+        .form-field-flex input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        .form-field .radio-group label {
+            display: inline-block;
+            margin-right: 20px;
+            font-weight: 500;
+        }
+        .form-field input[type="radio"] {
+             margin-right: 5px;
+        }
+
+        /* Make disabled fields look "filled-in" */
+        .form-field input:disabled,
+        .form-field-flex input:disabled,
+        .form-field select:disabled {
+            background: #e9ecef;
+            color: #212529;
+            border-color: #b3d7ff;
+            opacity: 1;
+        }
+        
+        .nav-buttons {
+            margin-top: 20px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .nav-buttons button {
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background-color: #0d47a1;
+            color: white;
+        }
+        .nav-buttons button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* --- Assistant Container (Right Side) --- */
+        .assistant-container {
+            flex: 1;
+            min-width: 350px;
+            max-width: 400px;
+            background: #ffffff;
+            border-left: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .assistant-header {
+            background: #0d47a1;
+            color: white;
+            padding: 20px;
+            font-size: 20px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .chat-log {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .chat-bubble {
+            padding: 12px 16px;
+            border-radius: 18px;
+            margin-bottom: 10px;
+            max-width: 90%;
+            line-height: 1.4;
+            display: table;
+        }
+
+        .chat-bubble.agent {
+            background: #f1f3f4;
+            color: #202124;
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-bubble.user {
+            background: #0d47a1;
+            color: white;
+            border-bottom-right-radius: 4px;
+            margin-left: auto;
+        }
+        
+        .chat-bubble.system-nav {
+            background: #fffbe6;
+            color: #664d03;
+            border: 1px solid #ffecb5;
+            font-size: 14px;
+            text-align: center;
+            max-width: 100%;
+        }
+
+        .chat-input {
+            padding: 15px;
+            border-top: 1px solid #ddd;
+            display: flex;
+            background: #fff;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 20px;
+            margin-right: 10px;
+            font-size: 16px;
+        }
+
+        .chat-input button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 24px;
+            color: #0d47a1;
+            transition: color 0.2s;
+        }
+        
+        .chat-input button.recording {
+            color: #dc3545;
+        }
+
+        /* --- Confirmation Pop-up --- */
+        .popup-overlay {
+            display: none; /* Hidden by default */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .popup-box {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            width: 400px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .popup-box h3 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        .popup-data {
+            background: #f9f9f9;
+            border: 1px solid #eee;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: left;
+            margin-top: 20px;
+            margin-bottom: 25px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .popup-buttons {
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .popup-buttons button {
+            padding: 10px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        #popup-btn-yes {
+            background-color: #28a745;
+            color: white;
+        }
+
+        #popup-btn-no {
+            background-color: #dc3545;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- The entire application is wrapped here -->
+    <div class="app-container">
+
+        <!-- ======================================================= -->
+        <!-- THE FORM CONTAINER (LEFT SIDE)                        -->
+        <!-- ======================================================= -->
+        <div class="form-container">
+            <h1>Passport Application </h1>
+            
+            <!-- DEMO CONTROLS for JUMPING -->
+            <div class="demo-controls">
+                <!-- <b>Demo Controls:</b> -->
+                <button id="nav-btn-1">Page 1</button>
+                <button id="nav-btn-2">Page 2</button>
+                <button id="nav-btn-3">Page 3</button>
+                <button id="nav-btn-4">Page 4</button>
+            </div>
+            
+            <!-- PAGE 1: PASSPORT TYPE -->
+            <div id="page1" class="form-page">
+                <!-- <img src="https://i.imgur.com/8QG3FwT.png" alt="Progress bar page 1" class="progress-bar"> -->
+                <div class="form-section">
+                    <h2>Page 1: Passport Type</h2>
+                    <div class="form-field">
+                        <label>Applying for:*</label>
+                        <div class="radio-group">
+                            <input type="radio" id="applying-for-fresh" name="applying_for" value="Fresh Passport" disabled>
+                            <label for="applying-for-fresh">Fresh Passport</label>
+                            <input type="radio" id="applying-for-reissue" name="applying_for" value="Re-issue of Passport" disabled>
+                            <label for="applying-for-reissue">Re-issue of Passport</label>
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <label>Type of Application:*</label>
+                        <div class="radio-group">
+                            <input type="radio" id="app-type-normal" name="app_type" value="Normal" disabled>
+                            <label for="app-type-normal">Normal</label>
+                            <input type="radio" id="app-type-tatkaal" name="app_type" value="Tatkaal" disabled>
+                            <label for="app-type-tatkaal">Tatkaal</label>
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <label>Type of Passport Booklet:*</label>
+                        <div class="radio-group">
+                            <input type="radio" id="booklet-36" name="booklet_type" value="36 Pages" disabled>
+                            <label for="booklet-36">36 Pages</label>
+                            <input type="radio" id="booklet-60" name="booklet_type" value="60 Pages" disabled>
+                            <label for="booklet-60">60 Pages</label>
+                        </div>
+                    </div>
+                    <div class="nav-buttons">
+                        <button id="page1-next" disabled>Save and Next</button>
+                    </div>
+                </div>
+            </div> <!-- End Page 1 -->
+            
+            <!-- PAGE 2: APPLICANT DETAILS -->
+            <div id="page2" class="form-page">
+                <!-- <img src="https://i.imgur.com/Gj3FjF0.png" alt="Progress bar page 2" class="progress-bar"> -->
+                <div class="form-section">
+                    <h2>Page 2: Applicant Details</h2>
+                    <div class="form-field">
+                        <label for="given-name">Given Name*</label>
+                        <input type="text" id="given-name" name="given-name" disabled>
+                    </div>
+                    <div class="form-field">
+                        <label for="surname">Surname*</label>
+                        <input type="text" id="surname" name="surname" disabled>
+                    </div>
+                    <div class="form-field">
+                        <label for="dob">Date of Birth (DD/MM/YYYY)*</label>
+                        <input type="text" id="dob" name="dob" placeholder="e.g., 10/05/1980" disabled>
+                    </div>
+                    <div class="form-field">
+                        <label for="place-of-birth">Place of Birth (Village/Town/City)*</label>
+                        <input type="text" id="place-of-birth" name="place-of-birth" disabled>
+                    </div>
+                    <div class="form-field">
+                        <label for="marital-status">Marital Status*</label>
+                        <select id="marital-status" name="marital-status" disabled>
+                            <option value="">--Select--</option>
+                            <option value="Single">Single</option>
+                            <option value="Married">Married</option>
+                            <option value="Widowed">Widowed</option>
+                            <option value="Divorced">Divorced</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="pan">PAN (if available)</label>
+                        <input type="text" id="pan" name="pan" disabled>
+                    </div>
+                    <div class="form-field">
+                        <label for="voter-id">Voter ID (if available)</label>
+                        <input type="text" id="voter-id" name="voter-id" disabled>
+                    </div>
+                    <div class="form-field">
+                        <label for="aadhaar">Aadhaar Number (if available)</label>
+                        <input type="text" id="aadhaar" name="aadhaar" disabled>
+                    </div>
+                    <div class="nav-buttons">
+                        <button id="page2-next" disabled>Save and Next</button>
+                    </div>
+                </div>
+            </div> <!-- End Page 2 -->
+            
+            <!-- PAGE 3: FAMILY DETAILS -->
+            <div id="page3" class="form-page">
+                <!-- <img src="https://i.imgur.com/L1n7jYq.png" alt="Progress bar page 3" class="progress-bar"> -->
+                <div class="form-section">
+                    <h2>Page 3: Family Details</h2>
+                    <div class="form-field-flex">
+                        <div class="input-group">
+                            <label for="father-given-name">Father's/Legal Guardian's Given Name*</label>
+                            <input type="text" id="father-given-name" name="father-given-name" disabled>
+                        </div>
+                        <div class="input-group">
+                            <label for="father-surname">Surname</label>
+                            <input type="text" id="father-surname" name="father-surname" disabled>
+                        </div>
+                    </div>
+                    <div class="form-field-flex">
+                        <div class="input-group">
+                            <label for="mother-given-name">Mother's Given Name (First Name + Middle Name)</label>
+                            <input type="text" id="mother-given-name" name="mother-given-name" disabled>
+                        </div>
+                         <div class="input-group">
+                            <label for="mother-surname">Surname</label>
+                            <input type="text" id="mother-surname" name="mother-surname" disabled>
+                        </div>
+                    </div>
+                    <div class="form-field-flex">
+                        <div class="input-group">
+                            <label for="guardian-given-name">Legal Guardian's Given Name (if applicable)</label>
+                            <input type="text" id="guardian-given-name" name="guardian-given-name" disabled>
+                        </div>
+                         <div class="input-group">
+                            <label for="guardian-surname">Surname</label>
+                            <input type="text" id="guardian-surname" name="guardian-surname" disabled>
+                        </div>
+                    </div>
+                    <div class="nav-buttons">
+                        <button id="page3-next" disabled>Save and Next</button>
+                    </div>
+                </div>
+            </div> <!-- End Page 3 -->
+            
+            <!-- PAGE 4: ADDRESS DETAILS -->
+            <div id="page4" class="form-page">
+                <!-- <img src="https://i.imgur.com/kFLW46N.png" alt="Progress bar page 4" class="progress-bar"> -->
+                <div class="form-section">
+                    <h2>Page 4: Address Details</h2>
+                    <div class="form-field">
+                        <label for="house-no">House No. and Street Name*</label>
+                        <input type="text" id="house-no" name="house-no" disabled>
+                    </div>
+                    <div class="form-field">
+                        <label for="village-town-city">Village/Town/City*</label>
+                        <input type="text" id="village-town-city" name="village-town-city" disabled>
+                    </div>
+                    <div class="form-field">
+                        <label for="pin-code">PIN Code*</label>
+                        <input type="text" id="pin-code" name="pin-code" disabled>
+                    </div>
+                    <div class="form-field">
+                        <label for="state-district">State/UT* & District*</label>
+                        <input type="text" id="state-district" name="state-district" placeholder="State/UT, District" disabled>
+                    </div>
+                    <div class="form-field">
+                        <label for="police-station">Police Station*</label>
+                        <input type="text" id="police-station" name="police-station" disabled>
+                    </div>
+                    <div class="form-field">
+                        <label for="mobile-number">Mobile Number (Without Country Code)*</label>
+                        <input type="text" id="mobile-number" name="mobile-number" disabled>
+                    </div>
+                    <div class="form-field">
+                        <label for="email-id">E-mail ID*</label>
+                        <input type="email" id="email-id" name="email-id" disabled>
+                    </div>
+                    <div class="nav-buttons">
+                        <button id="page4-finish" disabled>Finish Demo</button>
+                    </div>
+                </div>
+            </div> <!-- End Page 4 -->
+            
+        </div> <!-- End Form Container -->
+
+        <!-- ======================================================= -->
+        <!-- THE ASSISTANT CONTAINER (RIGHT SIDE)                  -->
+        <!-- ======================================================= -->
+        <div class="assistant-container">
+            <div class="assistant-header">Fillora.in Assistant</div>
+            <div class="chat-log" id="chat-log">
+                <!-- Chat messages will be added here by JavaScript -->
+            </div>
+            <div class="chat-input">
+                <input type="text" id="user-input" placeholder="Type or say your response...">
+                <button id="mic-btn">🎙️</button>
+            </div>
+        </div> <!-- End Assistant Container -->
+
+        <!-- ======================================================= -->
+        <!-- THE POP-UP MODAL (HIDDEN)                             -->
+        <!-- ======================================================= -->
+        <div class="popup-overlay" id="popup">
+            <div class="popup-box">
+                <h3>Confirm Data</h3>
+                <p>Please confirm if the data I found is correct.</p>
+                <div class="popup-data" id="popup-data">
+                    <!-- Pop-up data will be set by JavaScript -->
+                </div>
+                <div class="popup-buttons">
+                    <button id="popup-btn-no">No, (Correct me)</button>
+                    <button id="popup-btn-yes">Yes, (Fill the form)</button>
+                </div>
+            </div>
+        </div> <!-- End Pop-up -->
+
+    </div> <!-- End App Container -->
+
+
+    <!-- ====================================================================== -->
+    <!-- JAVASCRIPT "AGENT BRAIN"                                               -->
+    <!-- All the logic for the demo is here.                                    -->
+    <!-- ====================================================================== -->
+    <script>
+        /* --- GET ALL HTML ELEMENTS --- */
+        const chatLog = document.getElementById('chat-log');
+        const userInput = document.getElementById('user-input');
+        const micBtn = document.getElementById('mic-btn');
+        const popup = document.getElementById('popup');
+        const popupData = document.getElementById('popup-data');
+        const popupBtnYes = document.getElementById('popup-btn-yes');
+        const popupBtnNo = document.getElementById('popup-btn-no');
+        
+        // Navigation Buttons
+        const navButtons = {
+            'page1': document.getElementById('nav-btn-1'),
+            'page2': document.getElementById('nav-btn-2'),
+            'page3': document.getElementById('nav-btn-3'),
+            'page4': document.getElementById('nav-btn-4'),
+        };
+        const pages = {
+            'page1': document.getElementById('page1'),
+            'page2': document.getElementById('page2'),
+            'page3': document.getElementById('page3'),
+            'page4': document.getElementById('page4'),
+        };
+
+        // This object holds the "memory" of the agent
+        let agentState = {
+            currentPage: 'page1',
+            currentStep: null, 
+            onConfirm: null, 
+            data: {
+                // Page 1
+                applyingFor: "",
+                appType: "",
+                bookletType: "",
+                // Page 2
+                givenName: "",
+                surname: "",
+                dob: "",
+                placeOfBirth: "",
+                maritalStatus: "",
+                pan: "",
+                voterId: "",
+                aadhaar: "",
+                // Page 3
+                fatherGivenName: "",
+                fatherSurname: "",
+                motherGivenName: "",
+                motherSurname: "",
+                // Page 4
+                mobile: "",
+                email: ""
+            },
+            // Mock data for simulated doc extraction
+            mockData: { 
+                page2: {
+                    givenName: "Priya",
+                    surname: "Sharma",
+                    dob: "10/05/1980"
+                },
+                page3: {
+                    fatherGivenName: "Rajesh",
+                    fatherSurname: "Sharma"
+                },
+                page4: {
+                    house: "123, Gandhi Nagar",
+                    village: "Juhu",
+                    pin: "400049",
+                    stateDistrict: "Maharashtra, Mumbai",
+                    policeStation: "Juhu Police Station"
+                }
+            }
+        };
+
+        /* --- SPEECH API SETUP --- */
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const speechApiAvailable = SpeechRecognition ? true : false;
+        let recognition;
+
+        if (speechApiAvailable) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.lang = 'en-US';
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                userInput.value = transcript;
+                micBtn.classList.remove('recording');
+                handleUserInput(); 
+            };
+            recognition.onstart = () => micBtn.classList.add('recording');
+            recognition.onend = () => micBtn.classList.remove('recording');
+            recognition.onerror = (event) => {
+                console.error("Speech recognition error", event.error);
+                micBtn.classList.remove('recording');
+            };
+        }
+
+        // --- CORE AGENT FUNCTIONS ---
+        
+        function addAgentMessage(message, speak = true) {
+            const waiting = chatLog.querySelector('.waiting');
+            if (waiting) waiting.remove();
+        
+            const bubble = document.createElement('div');
+            bubble.className = 'chat-bubble agent';
+            bubble.innerHTML = message; 
+            chatLog.appendChild(bubble);
+            chatLog.scrollTop = chatLog.scrollHeight;
+            
+            if (speak && 'speechSynthesis' in window) {
+                speechSynthesis.cancel(); 
+                const utterance = new SpeechSynthesisUtterance(bubble.innerText.replace(/<br>/g, ' ').replace(/<b>/g, '').replace(/<\/b>/g, ''));
+                speechSynthesis.speak(utterance);
+            }
+        }
+        
+        function addSystemNavMessage(message) {
+             const bubble = document.createElement('div');
+            bubble.className = 'chat-bubble system-nav';
+            bubble.innerHTML = message; 
+            chatLog.appendChild(bubble);
+            chatLog.scrollTop = chatLog.scrollHeight;
+        }
+        
+        function agentIsThinking() {
+            const bubble = document.createElement('div');
+            bubble.className = 'chat-bubble agent waiting';
+            bubble.innerHTML = "...";
+            chatLog.appendChild(bubble);
+            chatLog.scrollTop = chatLog.scrollHeight;
+        }
+
+        function addUserMessage(message) {
+            const bubble = document.createElement('div');
+            bubble.className = 'chat-bubble user';
+            bubble.textContent = message;
+            chatLog.appendChild(bubble);
+            chatLog.scrollTop = chatLog.scrollHeight;
+            userInput.value = ''; 
+        }
+
+        function showConfirmation(dataHtml, onConfirm) {
+            popupData.innerHTML = dataHtml;
+            agentState.onConfirm = onConfirm; 
+            popup.style.display = 'flex';
+        }
+
+        function hideConfirmation() {
+            popup.style.display = 'none';
+            agentState.onConfirm = null;
+        }
+        
+        // --- PAGE NAVIGATION ---
+        function navigateToPage(pageKey) {
+            speechSynthesis.cancel(); // Stop any speech
+            agentState.currentPage = pageKey;
+            
+            // Update page visibility
+            for (const key in pages) {
+                pages[key].classList.remove('active');
+                navButtons[key].classList.remove('active');
+            }
+            pages[pageKey].classList.add('active');
+            navButtons[pageKey].classList.add('active');
+            
+            // Clear chat and start the flow for the new page
+            chatLog.innerHTML = '';
+            addSystemNavMessage(`Map to ${pageKey}.`);
+            
+            // Call the corresponding start function
+            if (pageKey === 'page1') startPage1Flow();
+            else if (pageKey === 'page2') startPage2Flow();
+            else if (pageKey === 'page3') startPage3Flow();
+            else if (pageKey === 'page4') startPage4Flow();
+        }
+
+        
+        // --- EVENT LISTENERS ---
+        
+        userInput.addEventListener('keyup', (event) => {
+            if (event.key === 'Enter') handleUserInput();
+        });
+        
+        micBtn.addEventListener('click', () => {
+            if (speechApiAvailable) {
+                try {
+                    recognition.start();
+                } catch(e) { console.error("Mic error:", e); }
+            } else {
+                alert("Sorry, your browser doesn't support speech recognition.");
+            }
+        });
+
+        // Demo Nav Button Listeners
+        navButtons['page1'].addEventListener('click', () => navigateToPage('page1'));
+        navButtons['page2'].addEventListener('click', () => navigateToPage('page2'));
+        navButtons['page3'].addEventListener('click', () => navigateToPage('page3'));
+        navButtons['page4'].addEventListener('click', () => navigateToPage('page4'));
+        
+        // Popup Button Listeners
+        popupBtnYes.addEventListener('click', () => {
+            if (agentState.onConfirm) agentState.onConfirm(); 
+            hideConfirmation();
+        });
+
+        popupBtnNo.addEventListener('click', () => {
+            hideConfirmation();
+            addAgentMessage("Oh, I'm sorry! My mistake. Let's try again. Please type the correct information in the chat.");
+            
+            // This is a simple correction logic. We'll just re-ask the last step.
+            const lastStep = agentState.currentStep;
+            // We just re-call the function that *asked* the question
+            if (lastStep === 'awaiting_page1_confirmation') agentState.currentStep = 'awaiting_booklet_type';
+            else if (lastStep === 'awaiting_doc_confirmation') agentState.currentStep = 'awaiting_doc_upload';
+            else if (lastStep === 'awaiting_pob_confirmation') agentState.currentStep = 'awaiting_pob_input';
+            else if (lastStep === 'awaiting_marital_confirmation') agentState.currentStep = 'awaiting_marital_input';
+            else if (lastStep === 'awaiting_pan_confirmation') agentState.currentStep = 'awaiting_pan_input';
+            else if (lastStep === 'awaiting_voter_confirmation') agentState.currentStep = 'awaiting_voter_input';
+            else if (lastStep === 'awaiting_aadhaar_confirmation_p2') agentState.currentStep = 'awaiting_aadhaar_input_p2';
+            else if (lastStep === 'awaiting_father_confirmation') agentState.currentStep = 'awaiting_father_doc';
+            else if (lastStep === 'awaiting_mother_given_name_confirmation') agentState.currentStep = 'awaiting_mother_given_name_input';
+            else if (lastStep === 'awaiting_mother_surname_confirmation') agentState.currentStep = 'awaiting_mother_surname_input';
+            else if (lastStep === 'awaiting_aadhaar_confirmation_p4') agentState.currentStep = 'awaiting_aadhaar_permission_p4';
+            else if (lastStep === 'awaiting_mobile_confirmation') agentState.currentStep = 'awaiting_mobile_input';
+            else if (lastStep === 'awaiting_email_confirmation') agentState.currentStep = 'awaiting_email_input';
+
+            // Add a helpful message
+            setTimeout(() => {
+                 addAgentMessage("Let's re-do that last step. " + agentState.lastPrompt, true);
+            }, 500);
+           
+        });
+
+        // --- MAIN USER INPUT HANDLER (THE "MASTER BRAIN") ---
+        function handleUserInput() {
+            const message = userInput.value.trim(); 
+            if (!message) return;
+            
+            const messageLower = message.toLowerCase();
+            
+            addUserMessage(userInput.value); 
+            agentIsThinking(); 
+            
+            const step = agentState.currentStep;
+            
+            setTimeout(() => { // Simulate agent "thinking" delay
+                // Use a big switch for the current step
+                switch (step) {
+                    
+                    // --- PAGE 1 LOGIC ---
+                    case 'awaiting_applying_for':
+                        if (messageLower.includes('fresh')) {
+                            agentState.data.applyingFor = "Fresh Passport";
+                            addAgentMessage("Got it, <b>Fresh Passport</b>.");
+                            setTimeout(agentAsksAppType_p1, 1000);
+                        } else if (messageLower.includes('re-issue') || messageLower.includes('reissue')) {
+                            agentState.data.applyingFor = "Re-issue of Passport";
+                            addAgentMessage("Got it, <b>Re-issue</b>.");
+                            setTimeout(agentAsksAppType_p1, 1000);
+                        } else {
+                            addAgentMessage(agentState.lastPrompt);
+                        }
+                        break;
+                    case 'awaiting_app_type':
+                        if (messageLower.includes('normal')) {
+                            agentState.data.appType = "Normal";
+                            addAgentMessage("Okay, <b>Normal</b> application.");
+                            setTimeout(agentAsksBookletType_p1, 1000);
+                        } else if (messageLower.includes('tatkaal') || messageLower.includes('tatkal')) {
+                            agentState.data.appType = "Tatkaal";
+                            addAgentMessage("Okay, <b>Tatkaal</b> application.");
+                            setTimeout(agentAsksBookletType_p1, 1000);
+                        } else {
+                            addAgentMessage(agentState.lastPrompt);
+                        }
+                        break;
+                    case 'awaiting_booklet_type':
+                        if (message.includes('36')) {
+                            agentState.data.bookletType = "36 Pages";
+                            addAgentMessage("Great, <b>36 Pages</b>.");
+                            setTimeout(agentShowsPage1Confirmation, 1000);
+                        } else if (message.includes('60')) {
+                            agentState.data.bookletType = "60 Pages";
+                            addAgentMessage("Great, <b>60 Pages</b>.");
+                            setTimeout(agentShowsPage1Confirmation, 1000);
+                        } else {
+                            addAgentMessage(agentState.lastPrompt);
+                        }
+                        break;
+
+                    // --- PAGE 2 LOGIC ---
+                    case 'awaiting_doc_upload':
+                        if (messageLower.includes('upload') || messageLower.includes('done') || messageLower.includes('ok')) {
+                            addAgentMessage("Thank you. I'm scanning the documents now...");
+                            setTimeout(agentShowsDocConfirmation_p2, 1500);
+                        } else {
+                            addAgentMessage(agentState.lastPrompt);
+                        }
+                        break;
+                    case 'awaiting_pob_input':
+                        if (message.length > 2) {
+                            agentState.data.placeOfBirth = message;
+                            addAgentMessage("Got it.");
+                            setTimeout(agentShowsPoBConfirmation_p2, 1000);
+                        } else {
+                            addAgentMessage(agentState.lastPrompt);
+                        }
+                        break;
+                    case 'awaiting_marital_input':
+                        if (['single', 'married', 'widowed', 'divorced'].some(s => messageLower.includes(s))) {
+                            // Capitalize first letter
+                            agentState.data.maritalStatus = messageLower.charAt(0).toUpperCase() + messageLower.slice(1);
+                            addAgentMessage("Okay, noted.");
+                            setTimeout(agentShowsMaritalConfirmation_p2, 1000);
+                        } else {
+                            addAgentMessage(agentState.lastPrompt);
+                        }
+                        break;
+                    case 'awaiting_pan_q':
+                        if (messageLower.includes('yes')) {
+                            addAgentMessage("Okay. Please type or say your 10-character <b>PAN Number</b>.");
+                            agentState.currentStep = 'awaiting_pan_input';
+                            agentState.lastPrompt = "Please type or say your 10-character <b>PAN Number</b>.";
+                        } else if (messageLower.includes('no')) {
+                            addAgentMessage("No problem, we'll skip the PAN.");
+                            setTimeout(agentAsksVoterQ_p2, 1000);
+                        } else {
+                            addAgentMessage(agentState.lastPrompt);
+                        }
+                        break;
+                    case 'awaiting_pan_input':
+                        if (message.replace(/ /g, '').length >= 10) {
+                            agentState.data.pan = message.toUpperCase();
+                            addAgentMessage("Thank you.");
+                            setTimeout(agentShowsPANConfirmation_p2, 1000);
+                        } else {
+                            addAgentMessage(agentState.lastPrompt);
+                        }
+                        break;
+                    case 'awaiting_voter_q':
+                         if (messageLower.includes('yes')) {
+                            addAgentMessage("Okay. Please type or say your <b>Voter ID</b> number.");
+                            agentState.currentStep = 'awaiting_voter_input';
+                            agentState.lastPrompt = "Please type or say your <b>Voter ID</b> number.";
+                        } else if (messageLower.includes('no')) {
+                            addAgentMessage("Okay, we'll skip the Voter ID.");
+                            setTimeout(agentAsksAadhaarQ_p2, 1000);
+                        } else {
+                            addAgentMessage(agentState.lastPrompt);
+                        }
+                        break;
+                    case 'awaiting_voter_input':
+                        if (message.replace(/ /g, '').length >= 10) {
+                            agentState.data.voterId = message.toUpperCase();
+                            addAgentMessage("Thank you.");
+                            setTimeout(agentShowsVoterConfirmation_p2, 1000);
+                        } else {
+                            addAgentMessage(agentState.lastPrompt);
+                        }
+                        break;
+                    case 'awaiting_aadhaar_q_p2':
+                         if (messageLower.includes('yes')) {
+                            addAgentMessage("Okay. Please type or say your 12-digit <b>Aadhaar Number</b>.");
+                            agentState.currentStep = 'awaiting_aadhaar_input_p2';
+                            agentState.lastPrompt = "Please type or say your 12-digit <b>Aadhaar Number</b>.";
+                        } else if (messageLower.includes('no')) {
+                            addAgentMessage("Okay, we'll skip the Aadhaar number.");
+                            setTimeout(agentFinishesPage2, 1000);
+                        } else {
+                            addAgentMessage(agentState.lastPrompt);
+                        }
+                        break;
+                    case 'awaiting_aadhaar_input_p2':
+                        if (message.replace(/ /g, '').length === 12 && !isNaN(message.replace(/ /g, ''))) {
+                            agentState.data.aadhaar = message;
+                            addAgentMessage("Thank you.");
+                            setTimeout(agentShowsAadhaarConfirmation_p2, 1000);
+                        } else {
+                            addAgentMessage("That doesn't seem like a valid 12-digit number. " + agentState.lastPrompt);
+                        }
+                        break;
+
+                    // --- PAGE 3 LOGIC ---
+                    case 'awaiting_father_doc':
+                        if (messageLower.includes('upload') || messageLower.includes('done') || messageLower.includes('ok')) {
+                            addAgentMessage("Thank you. I'm checking the document...");
+                            setTimeout(agentShowsFatherConfirmation_p3, 1500);
+                        } else {
+                            addAgentMessage(agentState.lastPrompt);
+                        }
+                        break;
+                    case 'awaiting_mother_given_name_input':
+                        if (message.length > 1) {
+                            agentState.data.motherGivenName = message;
+                            addAgentMessage("Got it.");
+                            setTimeout(agentShowsMotherGivenNameConfirmation_p3, 1000);
+                        } else {
+                            addAgentMessage(agentState.lastPrompt);
+                        }
+                        break;
+                    case 'awaiting_mother_surname_input':
+                        if (message.length > 1) {
+                            agentState.data.motherSurname = message;
+                            addAgentMessage("Thank you.");
+                            setTimeout(agentShowsMotherSurnameConfirmation_p3, 1000);
+                        } else {
+                            addAgentMessage(agentState.lastPrompt);
+                        }
+                        break;
+                    case 'awaiting_guardian_q':
+                        if (messageLower.includes('no')) {
+                            addAgentMessage("Okay, we will skip the legal guardian fields.");
+                            setTimeout(agentFinishesPage3, 1000);
+                        } else if (messageLower.includes('yes')) {
+                            addAgentMessage("Okay. For this demo, we'll skip filling the guardian details, but I would normally ask for them now.");
+                            setTimeout(agentFinishesPage3, 2000);
+                        } else {
+                            addAgentMessage(agentState.lastPrompt);
+                        }
+                        break;
+
+                    // --- PAGE 4 LOGIC ---
+                    case 'awaiting_aadhaar_permission_p4':
+                        if (messageLower.includes('yes') || messageLower.includes('ok')) {
+                            addAgentMessage("Great. I'm 'reading' your Aadhaar data now...");
+                            setTimeout(agentShowsAddressConfirmation_p4, 1500);
+                        } else if (messageLower.includes('no')) {
+                            addAgentMessage("No problem. For this demo, we'll skip to the other fields.");
+                            setTimeout(agentAsksMobileNo_p4, 1500); 
+                        } else {
+                            addAgentMessage(agentState.lastPrompt);
+                        }
+                        break;
+                    case 'awaiting_mobile_input':
+                        if (message.replace(/ /g, '').length >= 10 && !isNaN(message.replace(/ /g, ''))) {
+                            agentState.data.mobile = message;
+                            addAgentMessage("Thank you.");
+                            setTimeout(agentShowsMobileConfirmation_p4, 1000);
+                        } else {
+                            addAgentMessage(agentState.lastPrompt);
+                        }
+                        break;
+                    case 'awaiting_email_input':
+                        if (message.includes('@') && message.includes('.')) {
+                            agentState.data.email = message;
+                            addAgentMessage("Perfect, got the email.");
+                            setTimeout(agentShowsEmailConfirmation_p4, 1000);
+                        } else {
+                            addAgentMessage(agentState.lastPrompt);
+                        }
+                        break;
+
+                    default:
+                        addAgentMessage("Sorry, I'm not sure what to do with that right now.");
+                }
+            }, 500); // 0.5 second "thinking" delay
+        }
+        
+        // --- ================================================ --- //
+        // ---            AGENT FLOWS (BY PAGE)               --- //
+        // --- ================================================ --- //
+        
+        // --- PAGE 1 FLOW ---
+        function startPage1Flow() {
+            agentState.lastPrompt = "Let's start with Page 1. Are we applying for a '<b>Fresh Passport</b>' or a '<b>Re-issue</b>'?";
+            setTimeout(() => addAgentMessage("Hello! I'm your Fillora.in assistant. I'll help you with your passport application, one step at a time.", false), 1000);
+            setTimeout(() => addAgentMessage(agentState.lastPrompt), 2500);
+            agentState.currentStep = 'awaiting_applying_for';
+        }
+        
+        function agentAsksAppType_p1() {
+            agentState.lastPrompt = "Next, will this be a '<b>Normal</b>' application or '<b>Tatkaal</b>'?";
+            addAgentMessage(agentState.lastPrompt);
+            agentState.currentStep = 'awaiting_app_type';
+        }
+
+        function agentAsksBookletType_p1() {
+            agentState.lastPrompt = "And do you need a '<b>36 Page</b>' booklet or a '<b>60 Page</b>' booklet?";
+            addAgentMessage(agentState.lastPrompt);
+            agentState.currentStep = 'awaiting_booklet_type';
+        }
+
+        function agentShowsPage1Confirmation() {
+            agentState.currentStep = 'awaiting_page1_confirmation'; 
+            const data = agentState.data;
+            const dataToShow = `
+                Applying for: <b>${data.applyingFor}</b><br>
+                Type: <b>${data.appType}</b><br>
+                Booklet: <b>${data.bookletType}</b>
+            `;
+            showConfirmation(dataToShow, fillPage1AndFinish);
+        }
+        
+        function fillPage1AndFinish() {
+            addAgentMessage("Excellent. I'm filling in your choices on the form.");
+            const data = agentState.data;
+            if (data.applyingFor === "Fresh Passport") document.getElementById('applying-for-fresh').checked = true;
+            else document.getElementById('applying-for-reissue').checked = true;
+            if (data.appType === "Normal") document.getElementById('app-type-normal').checked = true;
+            else document.getElementById('app-type-tatkaal').checked = true;
+            if (data.bookletType === "36 Pages") document.getElementById('booklet-36').checked = true;
+            else document.getElementById('booklet-60').checked = true;
+            
+            const nextButton = document.getElementById('page1-next');
+            nextButton.disabled = false;
+            nextButton.style.backgroundColor = '#28a745';
+            nextButton.textContent = 'Data Filled!';
+            
+            addAgentMessage("<b>Page 1 is complete!</b> ✅");
+            setTimeout(() => navigateToPage('page2'), 2000);
+        }
+        
+        // --- PAGE 2 FLOW ---
+        function startPage2Flow() {
+            agentState.lastPrompt = "To make this fast, please type '<b>uploaded</b>' to simulate scanning your <b>Old Passport</b> and <b>Aadhaar Card</b>.";
+            setTimeout(() => addAgentMessage("We're on <b>Page 2: Applicant Details</b>. This page is a bit longer, but I'll guide you through."), 1000);
+            setTimeout(() => addAgentMessage(agentState.lastPrompt), 2500);
+            agentState.currentStep = 'awaiting_doc_upload';
+        }
+
+        function agentShowsDocConfirmation_p2() {
+            agentState.currentStep = 'awaiting_doc_confirmation';
+            const data = agentState.mockData.page2;
+            agentState.data.givenName = data.givenName;
+            agentState.data.surname = data.surname;
+            agentState.data.dob = data.dob;
+            const dataToShow = `
+                Given Name: <b>${data.givenName}</b><br>
+                Surname: <b>${data.surname}</b><br>
+                Date of Birth: <b>${data.dob}</b>
+            `;
+            showConfirmation(dataToShow, fillPage2DocsAndAskPoB);
+        }
+        
+        function fillPage2DocsAndAskPoB() {
+            addAgentMessage("Great. I've filled in your name and date of birth.");
+            document.getElementById('given-name').value = agentState.data.givenName;
+            document.getElementById('surname').value = agentState.data.surname;
+            document.getElementById('dob').value = agentState.data.dob;
+            setTimeout(agentAsksPoB_p2, 1000);
+        }
+
+        function agentAsksPoB_p2() {
+            agentState.lastPrompt = "What is your <b>Place of Birth</b> (Village/Town/City)?";
+            addAgentMessage(agentState.lastPrompt);
+            agentState.currentStep = 'awaiting_pob_input';
+        }
+
+        function agentShowsPoBConfirmation_p2() {
+            agentState.currentStep = 'awaiting_pob_confirmation';
+            const dataToShow = `Place of Birth: <b>${agentState.data.placeOfBirth}</b>`;
+            showConfirmation(dataToShow, fillPage2PoBAndAskMarital);
+        }
+
+        function fillPage2PoBAndAskMarital() {
+            addAgentMessage("Got it. I've added your Place of Birth.");
+            document.getElementById('place-of-birth').value = agentState.data.placeOfBirth;
+            setTimeout(agentAsksMarital_p2, 1000);
+        }
+
+        function agentAsksMarital_p2() {
+            agentState.lastPrompt = "What is your <b>Marital Status</b>? (Single, Married, etc.)";
+            addAgentMessage(agentState.lastPrompt);
+            agentState.currentStep = 'awaiting_marital_input';
+        }
+        
+        function agentShowsMaritalConfirmation_p2() {
+            agentState.currentStep = 'awaiting_marital_confirmation';
+            const dataToShow = `Marital Status: <b>${agentState.data.maritalStatus}</b>`;
+            showConfirmation(dataToShow, fillPage2MaritalAndAskPAN);
+        }
+        
+        function fillPage2MaritalAndAskPAN() {
+            addAgentMessage("Okay. I've selected that.");
+            document.getElementById('marital-status').value = agentState.data.maritalStatus;
+            setTimeout(agentAsksPanQ_p2, 1000);
+        }
+
+        function agentAsksPanQ_p2() {
+            agentState.lastPrompt = "I see an optional field for <b>PAN Number</b>. Do you have one to add? ('<b>Yes</b>' or '<b>No</b>')";
+            addAgentMessage(agentState.lastPrompt);
+            agentState.currentStep = 'awaiting_pan_q';
+        }
+        
+        function agentShowsPANConfirmation_p2() {
+            agentState.currentStep = 'awaiting_pan_confirmation';
+            const dataToShow = `PAN Number: <b>${agentState.data.pan}</b>`;
+            showConfirmation(dataToShow, fillPage2PANAndAskVoter);
+        }
+
+        function fillPage2PANAndAskVoter() {
+            addAgentMessage("Got it. I've added your PAN.");
+            document.getElementById('pan').value = agentState.data.pan;
+            setTimeout(agentAsksVoterQ_p2, 1000);
+        }
+        
+        function agentAsksVoterQ_p2() {
+            agentState.lastPrompt = "Next is the optional <b>Voter ID</b>. Would you like to add it? ('<b>Yes</b>' or '<b>No</b>')";
+            addAgentMessage(agentState.lastPrompt);
+            agentState.currentStep = 'awaiting_voter_q';
+        }
+
+        function agentShowsVoterConfirmation_p2() {
+            agentState.currentStep = 'awaiting_voter_confirmation';
+            const dataToShow = `Voter ID: <b>${agentState.data.voterId}</b>`;
+            showConfirmation(dataToShow, fillPage2VoterAndAskAadhaar);
+        }
+        
+        function fillPage2VoterAndAskAadhaar() {
+            addAgentMessage("Okay. I've added your Voter ID.");
+            document.getElementById('voter-id').value = agentState.data.voterId;
+            setTimeout(agentAsksAadhaarQ_p2, 1000);
+        }
+        
+        function agentAsksAadhaarQ_p2() {
+            agentState.lastPrompt = "Finally, the optional <b>Aadhaar Number</b>. Would you like to provide it? ('<b>Yes</b>' or '<b>No</b>')";
+            addAgentMessage(agentState.lastPrompt);
+            agentState.currentStep = 'awaiting_aadhaar_q_p2';
+        }
+        
+        function agentShowsAadhaarConfirmation_p2() {
+            agentState.currentStep = 'awaiting_aadhaar_confirmation_p2';
+            const dataToShow = `Aadhaar Number: <b>${agentState.data.aadhaar}</b>`;
+            showConfirmation(dataToShow, fillPage2AadhaarAndFinish);
+        }
+
+        function fillPage2AadhaarAndFinish() {
+            addAgentMessage("Thank you. I've added your Aadhaar number.");
+            document.getElementById('aadhaar').value = agentState.data.aadhaar;
+            setTimeout(agentFinishesPage2, 1000);
+        }
+
+        function agentFinishesPage2() {
+            addAgentMessage("<b>Page 2 is complete!</b> ✅");
+            const nextButton = document.getElementById('page2-next');
+            nextButton.disabled = false;
+            nextButton.style.backgroundColor = '#28a745';
+            nextButton.textContent = 'Data Filled!';
+            setTimeout(() => navigateToPage('page3'), 2000);
+        }
+        
+        // --- PAGE 3 FLOW ---
+        function startPage3Flow() {
+            agentState.lastPrompt = "Please type '<b>uploaded</b>' to simulate scanning a <b>10th Marksheet</b> or <b>Birth Certificate</b>.";
+            setTimeout(() => addAgentMessage("We're on <b>Page 3: Family Details</b>."), 1000);
+            setTimeout(() => addAgentMessage("I can often find your parents' names on a document. " + agentState.lastPrompt), 2500);
+            agentState.currentStep = 'awaiting_father_doc';
+        }
+
+        function agentShowsFatherConfirmation_p3() {
+            agentState.currentStep = 'awaiting_father_confirmation'; 
+            const data = agentState.mockData.page3;
+            agentState.data.fatherGivenName = data.fatherGivenName;
+            agentState.data.fatherSurname = data.fatherSurname;
+            const dataToShow = `
+                Father's Given Name: <b>${data.fatherGivenName}</b><br>
+                Father's Surname: <b>${data.fatherSurname}</b>
+            `;
+            showConfirmation(dataToShow, fillFatherAndAskMother_p3);
+        }
+        
+        function fillFatherAndAskMother_p3() {
+            addAgentMessage("Great. I've filled in your father's details.");
+            document.getElementById('father-given-name').value = agentState.data.fatherGivenName;
+            document.getElementById('father-surname').value = agentState.data.fatherSurname;
+            setTimeout(agentAsksMotherGivenName_p3, 1000);
+        }
+        
+        function agentAsksMotherGivenName_p3() {
+            agentState.lastPrompt = "I couldn't find your Mother's name. Could you please type or say her <b>Given Name</b> (First + Middle)?";
+            addAgentMessage(agentState.lastPrompt);
+            agentState.currentStep = 'awaiting_mother_given_name_input';
+        }
+
+        function agentShowsMotherGivenNameConfirmation_p3() {
+            agentState.currentStep = 'awaiting_mother_given_name_confirmation';
+            const dataToShow = `Mother's Given Name: <b>${agentState.data.motherGivenName}</b>`;
+            showConfirmation(dataToShow, fillMotherGivenNameAndAskSurname_p3);
+        }
+
+        function fillMotherGivenNameAndAskSurname_p3() {
+            addAgentMessage("Got it.");
+            document.getElementById('mother-given-name').value = agentState.data.motherGivenName;
+            setTimeout(agentAsksMotherSurname_p3, 1000);
+        }
+        
+        function agentAsksMotherSurname_p3() {
+            agentState.lastPrompt = "And what is your Mother's <b>Surname</b>?";
+            addAgentMessage(agentState.lastPrompt);
+            agentState.currentStep = 'awaiting_mother_surname_input';
+        }
+        
+        function agentShowsMotherSurnameConfirmation_p3() {
+            agentState.currentStep = 'awaiting_mother_surname_confirmation';
+            const dataToShow = `Mother's Surname: <b>${agentState.data.motherSurname}</b>`;
+            showConfirmation(dataToShow, fillMotherSurnameAndAskGuardian_p3);
+        }
+
+        function fillMotherSurnameAndAskGuardian_p3() {
+            addAgentMessage("Thank you. I've filled in your mother's full name.");
+            document.getElementById('mother-surname').value = agentState.data.motherSurname;
+            setTimeout(agentAsksGuardian_p3, 1000);
+        }
+        
+        function agentAsksGuardian_p3() {
+            agentState.lastPrompt = "The last part is for a 'Legal Guardian'. Is this applicable to you? ('<b>Yes</b>' or '<b>No</b>')";
+            addAgentMessage(agentState.lastPrompt);
+            agentState.currentStep = 'awaiting_guardian_q';
+        }
+
+        function agentFinishesPage3() {
+            addAgentMessage("<b>Page 3 is complete!</b> ✅");
+            const nextButton = document.getElementById('page3-next');
+            nextButton.disabled = false;
+            nextButton.style.backgroundColor = '#28a745';
+            nextButton.textContent = 'Data Filled!';
+            setTimeout(() => navigateToPage('page4'), 2000);
+        }
+        
+        // --- PAGE 4 FLOW ---
+        function startPage4Flow() {
+            agentState.lastPrompt = "I can fill most of this from your Aadhaar card. Is it okay to use your Aadhaar address? ('<b>Yes</b>' or '<b>No</b>')";
+            setTimeout(() => addAgentMessage("We're on the last page, <b>Page 4: Address Details</b>."), 1000);
+            setTimeout(() => addAgentMessage(agentState.lastPrompt), 2500);
+            agentState.currentStep = 'awaiting_aadhaar_permission_p4';
+        }
+        
+        function agentShowsAddressConfirmation_p4() {
+            agentState.currentStep = 'awaiting_aadhaar_confirmation_p4'; 
+            const data = agentState.mockData.page4;
+            const dataToShow = `
+                House No: <b>${data.house}</b><br>
+                Village/Town: <b>${data.village}</b><br>
+                PIN Code: <b>${data.pin}</b><br>
+                State/District: <b>${data.stateDistrict}</b><br>
+                Police Station: <b>${data.policeStation}</b>
+            `;
+            showConfirmation(dataToShow, fillAddressAndAskMobile_p4);
+        }
+        
+        function fillAddressAndAskMobile_p4() {
+            addAgentMessage("Excellent. I'm filling in the address fields.");
+            const data = agentState.mockData.page4;
+            document.getElementById('house-no').value = data.house;
+            document.getElementById('village-town-city').value = data.village;
+            document.getElementById('pin-code').value = data.pin;
+            document.getElementById('state-district').value = data.stateDistrict;
+            document.getElementById('police-station').value = data.policeStation;
+            setTimeout(agentAsksMobileNo_p4, 1500);
+        }
+
+        function agentAsksMobileNo_p4() {
+            agentState.lastPrompt = "The address is done. Now, I just need your <b>Mobile Number</b>.";
+            addAgentMessage(agentState.lastPrompt);
+            agentState.currentStep = 'awaiting_mobile_input';
+        }
+
+        function agentShowsMobileConfirmation_p4() {
+            agentState.currentStep = 'awaiting_mobile_confirmation';
+            const dataToShow = `Mobile Number: <b>${agentState.data.mobile}</b>`;
+            showConfirmation(dataToShow, fillMobileAndAskEmail_p4);
+        }
+
+        function fillMobileAndAskEmail_p4() {
+            addAgentMessage("Got it. I've added your Mobile Number.");
+            document.getElementById('mobile-number').value = agentState.data.mobile;
+            setTimeout(agentAsksEmail_p4, 1000);
+        }
+        
+        function agentAsksEmail_p4() {
+            agentState.lastPrompt = "And lastly, what is your <b>E-mail ID</b>?";
+            addAgentMessage(agentState.lastPrompt);
+            agentState.currentStep = 'awaiting_email_input';
+        }
+
+        function agentShowsEmailConfirmation_p4() {
+            agentState.currentStep = 'awaiting_email_confirmation';
+            const dataToShow = `E-mail ID: <b>${agentState.data.email}</b>`;
+            showConfirmation(dataToShow, fillEmailAndFinish_p4);
+        }
+
+        function fillEmailAndFinish_p4() {
+            addAgentMessage("Thank you. I've added your E-mail ID.");
+            document.getElementById('email-id').value = agentState.data.email;
+            setTimeout(agentFinishesPage4, 1000);
+        }
+        
+        function agentFinishesPage4() {
+            addAgentMessage("<b>Page 4 is complete!</b> ✅");
+            const nextButton = document.getElementById('page4-finish');
+            nextButton.disabled = false;
+            nextButton.style.backgroundColor = '#28a745';
+            nextButton.textContent = 'All Data Filled!';
+            
+            setTimeout(() => {
+                addAgentMessage("<b>The entire form is finished!</b> In a real application, I would now show you a full 'Preview' page before final submission.");
+            }, 2000);
+            agentState.currentStep = 'demo_finished';
+        }
+        
+        // --- START THE DEMO ---
+        // This is the entry point when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+             navigateToPage('page1'); // Start on Page 1
+        });
+
+    </script>
+</body>
+</html>
